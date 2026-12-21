@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 
+import { api, ApiError, getToken, signIn, signOut } from "./api";
+import { Workspace } from "./workspace";
 import "./styles.css";
 
 function Register() {
@@ -76,24 +78,79 @@ function Register() {
       <div aria-live="polite">
         {notice && <p className={notice.success ? "notice success" : "notice error"}>{notice.text}</p>}
       </div>
+      <p className="auth-link"><a href="/login">Войти в аккаунт</a></p>
+    </section>
+  );
+}
+
+function Login() {
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    setPending(true);
+    setError("");
+    try {
+      const result = await api<{ access_token: string }>("/login", {
+        method: "POST",
+        body: JSON.stringify({ login: fields.get("login"), password: fields.get("password") }),
+      });
+      signIn(result.access_token);
+    } catch (error) {
+      setError(error instanceof ApiError ? error.message : "Не удалось связаться с сервером.");
+      setPending(false);
+    }
+  }
+
+  return (
+    <section className="card">
+      <h1>Вход в аккаунт</h1>
+      <form onSubmit={submit}>
+        <label className="field">
+          Логин
+          <input name="login" autoComplete="username" required maxLength={32} />
+        </label>
+        <label className="field">
+          Пароль
+          <input name="password" type="password" autoComplete="current-password" required />
+        </label>
+        <button type="submit" disabled={pending}>{pending ? "Входим…" : "Войти"}</button>
+      </form>
+      {error && <p className="notice error" role="alert">{error}</p>}
+      <p className="auth-link"><a href="/register">Зарегистрироваться</a></p>
     </section>
   );
 }
 
 function App() {
-  const isRegister = window.location.pathname.replace(/\/$/, "") === "/register";
+  const page = window.location.pathname.replace(/\/$/, "");
+  const signedIn = Boolean(getToken());
 
   return (
     <>
       <header className="site-header">
         <a href="/">CompanyTasks</a>
-        <a href="/register" aria-current={isRegister ? "page" : undefined}>Регистрация</a>
+        <nav className="actions" aria-label="Аккаунт">
+          {signedIn ? (
+            <button type="button" className="secondary" onClick={signOut}>Выйти</button>
+          ) : (
+            <>
+              <a href="/login" aria-current={page === "/login" ? "page" : undefined}>Вход</a>
+              <a href="/register" aria-current={page === "/register" ? "page" : undefined}>Регистрация</a>
+            </>
+          )}
+        </nav>
       </header>
       <main>
-        {isRegister ? <Register /> : (
+        {page === "/register" ? <Register /> : page === "/login" ? <Login /> : signedIn ? <Workspace /> : (
           <section className="card">
             <h1>Задачи сотрудников</h1>
-            <a className="primary-link" href="/register">Зарегистрироваться</a>
+            <div className="actions">
+              <a className="primary-link" href="/login">Войти</a>
+              <a href="/register">Зарегистрироваться</a>
+            </div>
           </section>
         )}
       </main>

@@ -38,7 +38,7 @@ form { gap: 1.15rem; }
 label { font-weight: 600; }
 small { color: #4a5b74; line-height: 1.4; }
 
-input {
+input:not([type="checkbox"]), select, textarea {
   width: 100%;
   padding: 0.65rem 0.75rem;
   border: 1px solid #9cadc3;
@@ -47,7 +47,7 @@ input {
   font: inherit;
 }
 
-input:focus-visible, a:focus-visible, button:focus-visible {
+input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible, button:focus-visible {
   outline: 2px solid #2d66ad;
   outline-offset: 3px;
 }
@@ -70,3 +70,32 @@ button:disabled { opacity: 0.75; cursor: wait; }
 .notice { margin: 1rem 0 0; padding: 0.75rem; border-radius: 0.35rem; }
 .success { color: #175838; background: #e8f6ed; }
 .error { color: #82272a; background: #fcecec; }
+
+.auth-link { margin: 1.25rem 0 0; text-align: center; }
+.actions, .section-heading, .role-form {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.section-heading, .role-form { justify-content: space-between; }
+.section-heading h1, .section-heading h2 { margin: 0; overflow-wrap: anywhere; }
+.secondary { background: #e8eef6; color: #204779; }
+.secondary:hover:not(:disabled) { background: #dbe6f5; }
+.danger { background: #fcecec; color: #82272a; }
+.danger:hover:not(:disabled) { background: #f8dcdc; }
+
+.workspace { max-width: 62rem; margin: 0 auto; display: grid; gap: 1rem; }
+.panel { padding: clamp(1rem, 3vw, 1.6rem); background: #fff; border: 1px solid #dbe3ee; border-radius: 0.8rem; }
+.panel h2 { font-size: 1.2rem; }
+.meta { color: #4a5b74; font-size: 0.95rem; }
+.task-form { margin: 1rem 0; padding: 1rem; border: 1px solid #dbe3ee; border-radius: 0.5rem; }
+.form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1rem; }
+textarea { resize: vertical; }
+.task-list, .employee-list { list-style: none; margin: 0; padding: 0; }
+.task-list li, .employee-list li { padding: 1rem 0; border-top: 1px solid #dbe3ee; }
+.task-list li:first-child, .employee-list li:first-child { margin-top: 1rem; }
+.task-description { white-space: pre-wrap; overflow-wrap: anywhere; }
+.status { padding: 0.25rem 0.55rem; background: #e8eef6; color: #204779; border-radius: 0.4rem; font-size: 0.9rem; }
+.role-option { display: inline-flex; align-items: center; gap: 0.2rem; font-weight: 400; }

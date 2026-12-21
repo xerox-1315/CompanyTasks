@@ -48,13 +48,14 @@ class RegisterRequest(BaseModel):
         return value
 
 
-async def validation_error(_request: Request, error: RequestValidationError) -> JSONResponse:
+async def validation_error(request: Request, error: RequestValidationError) -> JSONResponse:
     logger.info('{"event":"request_validation_failed"}')
-    field_messages = {"login": LOGIN_ERROR, "password": PASSWORD_ERROR}
-    for issue in error.errors():
-        location = issue["loc"]
-        if location and location[-1] in field_messages:
-            return JSONResponse(status_code=422, content={"detail": field_messages[location[-1]]})
+    if request.url.path == "/api/register":
+        field_messages = {"login": LOGIN_ERROR, "password": PASSWORD_ERROR}
+        for issue in error.errors():
+            location = issue["loc"]
+            if location and location[-1] in field_messages:
+                return JSONResponse(status_code=422, content={"detail": field_messages[location[-1]]})
     return JSONResponse(status_code=422, content={"detail": "Проверьте данные запроса."})
 
 
