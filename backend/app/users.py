@@ -40,3 +40,27 @@ def list_users(session: Database, user: CurrentUser) -> list[UserSummary]:
         for employee in session.scalars(query)
     ]
 
+@router.put("/{user_id}/roles")
+def assign_roles(
+    user_id: int, data: RolesInput, session: Database, user: CurrentUser
+) -> UserSummary:
+    require_permission(user, "roles:manage")
+    admin = session.scalar(select(Role).where(Role.name == "admin").with_for_update())
+    session.expire(user, ["roles"])
+    require_permission(user, "roles:manage")
+    employee = session.get(User, user_id)
+    if employee is None:
+        raise HTTPException(404, "Сотрудник не найден.")
+    if admin and "admin" not in data.roles and admin in employee.roles:
+        admin_count = session.scalar(
+            select(func.count()).select_from(user_roles).where(user_roles.c.role_id == admin.id)
+        )
+        if admin_count == 1:
+            raise HTTPException(409, "Нельзя снять роль у последнего администратора.")
+
+    roles = list(session.scalars(select(Role).where(Role.name.in_(data.roles))))
+    if len(roles) != len(data.roles):
+        raise HTTPException(500, "Роли ещё не настроены.")
+    employee.roles = roles
+    session.commit()
+    return UserSummary(id=employee.id, login=employee.login, roles=sorted(data.roles))
